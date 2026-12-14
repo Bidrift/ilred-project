@@ -1,0 +1,11 @@
+metric,value
+n_samples,240
+initial_rank,100
+delete_count,20
+retained_vertices,220
+numerical_rank_after_svd,100
+initial_orthogonality_error,1.5362423888943637e-14
+projection_relative_error,6.503317776529864e-16
+orthonormality_error,1.2375527845777952e-14
+transform_error,1.6393702227045174e-14
+ritz_projection_relative_error,3.2024258632014983e-15
