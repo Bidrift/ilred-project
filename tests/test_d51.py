@@ -84,3 +84,45 @@ def test_split_rejects_duplicate_deletion_indices() -> None:
         assert "duplicates" in str(exc)
     else:
         raise AssertionError("Expected duplicate deletion indices to fail")
+
+
+def test_rank_deficient_retained_basis_is_rejected() -> None:
+    U = np.zeros((6, 4), dtype=np.float64)
+    G = np.eye(4, dtype=np.float64)
+
+    try:
+        orthonormalize_and_diagonalize(U, G)
+    except ValueError as exc:
+        assert "rank zero" in str(exc)
+    else:
+        raise AssertionError("Expected a rank-deficient basis to fail")
+
+
+def test_approximate_projection_difference_is_reported() -> None:
+    A = make_symmetric_psd_matrix(n=20, seed=23)
+    Q, Lambda, _ = initialize_basis(A, r=8)
+    blocks = split_after_deletion(A, Q, [1, 5, 11])
+
+    G_direct = blocks.U.T @ blocks.B @ blocks.U
+    G_updated = recover_projection(
+        Lambda,
+        blocks.U,
+        blocks.C,
+        blocks.H,
+        blocks.D,
+    )
+
+    perturbation = np.eye(Lambda.shape[0], dtype=np.float64) * 1e-8
+    G_approximate = recover_projection(
+        Lambda + perturbation,
+        blocks.U,
+        blocks.C,
+        blocks.H,
+        blocks.D,
+    )
+
+    exact_error = relative_frobenius_error(G_direct, G_updated)
+    approximate_error = relative_frobenius_error(G_direct, G_approximate)
+
+    assert exact_error < 1e-12
+    assert approximate_error > exact_error

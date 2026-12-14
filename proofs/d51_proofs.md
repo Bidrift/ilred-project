@@ -17,7 +17,8 @@ Let the previously stored projected matrix be
 \Lambda=Q^TAQ.
 \]
 
-The goal is to recover the projection of the retained principal block B without directly forming \(U^TBU\) in the update formula.
+The goal is to recover the projection of the retained principal block \(B\)
+without directly forming \(U^TBU\) in the update formula.
 
 ## D5.1 — L1: Recovering the projection without B
 
@@ -33,17 +34,20 @@ Q^TAQ
 \end{aligned}
 \]
 
-Since \(\Lambda=Q^TAQ\), define \(J=U^TCD\). Then \(J^T=D^TC^TU\), so rearranging gives
+Since \(\Lambda=Q^TAQ\), define \(J=U^TCD\). Then
+\(J^T=D^TC^TU\), so rearranging gives
 
 \[
 \boxed{G=U^TBU=\Lambda-J-J^T-D^THD.}
 \]
 
-Thus the small projected matrix G can be recovered using the old projection and the blocks involving deleted vertices; the update expression does not require direct access to B.
+Thus the small projected matrix \(G\) can be recovered using the old
+projection and the blocks involving deleted vertices. The update expression
+does not require direct access to \(B\).
 
 ## D5.1 — L2: SVD orthonormalization and the reduced projection
 
-Take a compact SVD of U, retaining only its positive singular values:
+Take a compact SVD of \(U\), retaining only the positive singular values:
 
 \[
 U=Z_s S V^T,

@@ -17,9 +17,9 @@ The implementation is divided into three team assignments:
 
 | Area | Status | TODO |
 | --- | --- | --- |
-| D5.1 implementation | Done | Add edge-case tests for rank-deficient retained bases and approximate projections |
-| D5.1 mathematical proofs | Done | Recheck formatting and final notation in the team report |
-| D5.1 numerical experiment | Done | Run on additional seeds and record the metrics |
+| D5.1 implementation | Done | Rank-deficient and approximate-projection edge cases are covered |
+| D5.1 mathematical proofs | Done | Proofs are formatted consistently with compact-SVD notation |
+| D5.1 numerical experiment | Done | Supports multi-seed execution and seed metrics |
 | D5.2 exact rank criterion | Todo | Implement the Frobenius norm formula, smallest feasible K, and infeasibility detection |
 | D5.2 proofs | Todo | Complete D5.2 L1–L3 |
 | D5.2 numerical experiment | Todo | Compare ranks 12, 30, and 100 with a full eigendecomposition |
@@ -93,7 +93,9 @@ python scripts/run_d51.py \
   --delete-count 20 \
   --data-seed 42 \
   --deletion-seed 123 \
-  --output results/d51_metrics.csv
+  --output results/d51_metrics.csv \
+  --runs 5 \
+  --seed-output results/d51_seed_metrics.csv
 ```
 
 ## Run tests

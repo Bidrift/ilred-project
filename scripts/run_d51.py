@@ -108,6 +108,47 @@ def write_metrics(path: Path, metrics: dict[str, float | int]) -> None:
         writer.writerows(metrics.items())
 
 
+def run_seed_study(
+    runs: int,
+    n_samples: int = 240,
+    initial_rank: int = 100,
+    delete_count: int = 20,
+    data_seed: int = 42,
+    deletion_seed: int = 123,
+) -> list[dict[str, float | int]]:
+    """Run several independent data/deletion seed pairs."""
+    if runs < 1:
+        raise ValueError("runs must be at least 1")
+
+    return [
+        run_experiment(
+            n_samples=n_samples,
+            initial_rank=initial_rank,
+            delete_count=delete_count,
+            data_seed=data_seed + run,
+            deletion_seed=deletion_seed + run,
+        )
+        for run in range(runs)
+    ]
+
+
+def write_seed_metrics(
+    path: Path,
+    seed_metrics: list[dict[str, float | int]],
+) -> None:
+    """Write seed-study metrics as a table."""
+    if not seed_metrics:
+        raise ValueError("seed_metrics must not be empty")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = ["run", *seed_metrics[0].keys()]
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for run, metrics in enumerate(seed_metrics):
+            writer.writerow({"run": run + 1, **metrics})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Validate D5.1 projection update."
@@ -122,7 +163,21 @@ def main() -> None:
         type=Path,
         default=ROOT / "results" / "d51_metrics.csv",
     )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=1,
+        help="Number of independent seed pairs to run.",
+    )
+    parser.add_argument(
+        "--seed-output",
+        type=Path,
+        default=ROOT / "results" / "d51_seed_metrics.csv",
+    )
     args = parser.parse_args()
+
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
 
     metrics = run_experiment(
         n_samples=args.samples,
@@ -141,6 +196,29 @@ def main() -> None:
         else:
             print(f"{key:38s}: {value}")
     print(f"\nCSV written to: {args.output}")
+
+    if args.runs > 1:
+        seed_metrics = run_seed_study(
+            runs=args.runs,
+            n_samples=args.samples,
+            initial_rank=args.rank,
+            delete_count=args.delete_count,
+            data_seed=args.data_seed,
+            deletion_seed=args.deletion_seed,
+        )
+        write_seed_metrics(args.seed_output, seed_metrics)
+
+        print("\nSeed study")
+        print("-" * 52)
+        projection_errors = [
+            float(row["projection_relative_error"]) for row in seed_metrics
+        ]
+        ritz_errors = [
+            float(row["ritz_projection_relative_error"]) for row in seed_metrics
+        ]
+        print(f"{'maximum projection error':38s}: {max(projection_errors):.6e}")
+        print(f"{'maximum Ritz error':38s}: {max(ritz_errors):.6e}")
+        print(f"\nSeed metrics written to: {args.seed_output}")
 
 
 if __name__ == "__main__":
