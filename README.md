@@ -106,11 +106,15 @@ adding extensions. They are separate from the course-guide D5.1/D5.2/D5.3
 assignments listed above; confirm the overall scope with the instructor if
 needed.
 
+
+
 | Team member | Responsibility |
 | --- | --- |
 | Yassine | Implement ILRED-BASIC and ILRED-FAST from the paper, shared mathematical operations, and correctness/performance validation. |
-| Ilia | Implement the adaptive-rank-selection extension, split the F norm by the four matrix blocks and derive `F = ||B||F^2`. Use `Y.T @ B @ Y = Theta` to obtain `||B - Y @ Theta @ Y.T||F^2 = F - sum(theta_i^2)`, Select the smallest feasible K and return a clear infeasibility flag, Complete D5.2 L1–L3 proofs and the rank comparison experiment.  |
-| Artyom | Implement the vertex-deletion extension. Implement repeated deletions and nested-basis updates, Analyze perturbation sensitivity and basis growth, Use retained rank `r' = min(r, K + p)` with configurable spare capacity `p`, Complete D5.3 L1–L3 proofs and repeated-deletion experiment. |
+| Ilia | Implement the adaptive-rank-selection extension, split the F norm by the four matrix blocks and derive $F = \|B\|_F^2$. Use $Y^T B Y = \Theta$ to obtain $\|B - Y \Theta Y^T\|_F^2 = F - \sum \theta_i^2$, Select the smallest feasible K and return a clear infeasibility flag, Complete D5.2 L1–L3 proofs and the rank comparison experiment. |
+| Artyom | Implement the vertex-deletion extension. Implement repeated deletions and nested-basis updates, Analyze perturbation sensitivity and basis growth, Use retained rank $r' = \min(r, K + p)$ with configurable spare capacity $p$, Complete D5.3 L1–L3 proofs and repeated-deletion experiment. |
+
+
 
 ## Requirements
 
