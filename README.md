@@ -39,6 +39,38 @@ The script reports runtime, reconstruction error, eigenvalue error, subspace
 error, and BASIC-versus-FAST difference. Pass `--output results/ilred_metrics.csv`
 to save the metrics.
 
+### Local ILRED validation
+
+The 20-run benchmark used one warm-up per configuration, seeds 42–61, and
+measured update time only. Results are hardware- and load-dependent; the
+standard deviations are substantial, so these runs do not establish a reliable
+speed advantage for either implementation.
+
+| Matrix size | Initial rank | BASIC update time (s) | FAST update time (s) | Reconstruction error | BASIC–FAST difference |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 | 24 | 0.00906 ± 0.00185 | 0.00998 ± 0.00176 | 0.42531 | 8.37e-15 |
+| 300 | 60 | 0.11539 ± 0.11160 | 0.13317 ± 0.15010 | 0.42604 | 1.61e-14 |
+| 500 | 100 | 0.85415 ± 0.53620 | 0.93744 ± 0.89020 | 0.42559 | 2.21e-14 |
+| 1,000 | 150 | 2.92656 ± 1.97300 | 3.38042 ± 1.69500 | 0.51394 | 3.39e-14 |
+
+The [summary CSV](./results/ilred_20run_summary.csv) also records eigenvalue
+and subspace errors; [the plot](./results/ilred_20run_validation.svg) shows
+the benchmark metrics. BASIC was faster on average in these runs, but the
+timing variability does not support a consistent performance claim.
+
+For the seed-42, 120-by-120, rank-36 result, the relative reconstruction error
+was 0.42129, compared with the optimal rank-36 error of 0.34976. This is a
+reasonable approximation, but it is not optimal.
+
+All four update branches were checked locally against direct eigendecompositions
+truncated to the rank returned by each branch. The largest BASIC–FAST difference
+in those checks was 1.43e-13. A separate full-rank, small-residual BASIC check
+matched the complete updated matrix to 1.57e-15 relative error. In the
+large-residual path, the projected problem has dimension `k + 2`, while the
+algorithm returns at most `k + 1` eigenpairs; exact reconstruction of the whole
+augmented matrix is therefore not expected unless the omitted eigenvalue is
+zero.
+
 This repository implements the team project **D5: Choosing K after vertex deletion**.
 The project updates the small projected matrix after vertices are deleted, chooses the
 fewest Ritz pairs that satisfy the 5% relative Frobenius error tolerance, and flags
@@ -67,28 +99,18 @@ The implementation is divided into three team assignments:
 | D5.3 numerical experiment | Todo | Reproduce six deletion steps and count infeasible steps |
 | Integration | Todo | Add one shared end-to-end D5 pipeline and submission report |
 
-## Team tasks
+## Team roles from the call
 
-### Team member 1 — D5.1
+These are the roles discussed for reproducing the original ILRED paper and
+adding extensions. They are separate from the course-guide D5.1/D5.2/D5.3
+assignments listed above; confirm the overall scope with the instructor if
+needed.
 
-- Implement `recover_projection` and `orthonormalize_and_diagonalize`.
-- Complete D5.1 L1–L3 proofs.
-- Run the single-deletion digits experiment.
-- Add projection, orthonormality, and Ritz-invariant tests.
-
-### Team member 2 — D5.2
-
-- Split the Frobenius norm by the four matrix blocks and derive `F = ||B||F^2`.
-- Use `Y.T @ B @ Y = Theta` to obtain `||B - Y @ Theta @ Y.T||F^2 = F - sum(theta_i^2)`.
-- Select the smallest feasible K and return a clear infeasibility flag.
-- Complete D5.2 L1–L3 proofs and the rank comparison experiment.
-
-### Team member 3 — D5.3
-
-- Implement repeated deletions and nested-basis updates.
-- Analyze perturbation sensitivity and basis growth.
-- Use retained rank `r' = min(r, K + p)` with configurable spare capacity `p`.
-- Complete D5.3 L1–L3 proofs and repeated-deletion experiment.
+| Team member | Responsibility |
+| --- | --- |
+| Yassine | Implement ILRED-BASIC and ILRED-FAST from the paper, shared mathematical operations, and correctness/performance validation. |
+| Ilia | Implement the adaptive-rank-selection extension, split the F norm by the four matrix blocks and derive `F = ||B||F^2`. Use `Y.T @ B @ Y = Theta` to obtain `||B - Y @ Theta @ Y.T||F^2 = F - sum(theta_i^2)`, Select the smallest feasible K and return a clear infeasibility flag, Complete D5.2 L1–L3 proofs and the rank comparison experiment.  |
+| Artyom | Implement the vertex-deletion extension. Implement repeated deletions and nested-basis updates, Analyze perturbation sensitivity and basis growth, Use retained rank `r' = min(r, K + p)` with configurable spare capacity `p`, Complete D5.3 L1–L3 proofs and repeated-deletion experiment. |
 
 ## Requirements
 
@@ -118,6 +140,12 @@ python -m pip install -r requirements.txt
 The `.venv` directory is local and excluded from version control.
 
 ## Run the D5.1 experiment
+
+The checked-in [D5.1 example metrics](./results/d51_metrics.csv) use 240 samples,
+initial rank 100, and 20 deletions. The projection relative error is 4.15e-16,
+the orthonormality error is 1.25e-14, and the Ritz projection relative error is
+4.16e-15. These results validate D5.1 only; they are separate from the original
+ILRED benchmark above.
 
 ```bash
 python scripts/run_d51.py
