@@ -1,5 +1,44 @@
 # ILRED D5 — Choosing K after vertex deletion
 
+> **Scope note:** This repository also contains a separate implementation of
+> the original ILRED-BASIC and ILRED-FAST incremental eigendecomposition
+> algorithms. The `ilred_d5/` package remains the D5 vertex-deletion work and
+> is not a substitute for those core algorithms.
+
+## Original ILRED algorithms
+
+`ilred_basic.py` and `ilred_fast.py` implement the row/column update algorithms
+from Deng et al., *Efficient Eigen-Decomposition for Low-Rank Symmetric
+Matrices in Graph Signal Processing: An Incremental Approach* (IEEE
+Transactions on Signal Processing, 2024, doi:
+[10.1109/TSP.2024.3438676](https://doi.org/10.1109/TSP.2024.3438676)).
+Both functions update the eigendecomposition after appending a vector `a` and
+diagonal value `d` to the represented symmetric matrix. They follow the paper's
+positive-semidefinite input assumption and use descending algebraic eigenvalue
+ordering. `eps` controls residual inclusion and `eps_lambda` controls rank
+truncation.
+
+```python
+Q, S = ilred_basic(Q, S, a, d, eps=1e-8, eps_lambda=1e-8)
+Q_tilde, S, Q_hat, Q_hat_plus = ilred_fast(
+    Q_tilde, S, Q_hat, Q_hat_plus, a, d, eps=1e-8, eps_lambda=1e-8
+)
+```
+
+For ILRED-FAST, the current eigenvector matrix is `Q_tilde @ Q_hat`, and
+`Q_hat_plus` is the pseudoinverse of `Q_hat`. The D5 implementation and experiment
+instructions below remain separate.
+
+Run the reproducible synthetic PSD-matrix comparison with:
+
+```powershell
+python scripts/run_ilred_benchmark.py --size 120 --initial-fraction 0.9 --rank 24 --seed 42
+```
+
+The script reports runtime, reconstruction error, eigenvalue error, subspace
+error, and BASIC-versus-FAST difference. Pass `--output results/ilred_metrics.csv`
+to save the metrics.
+
 This repository implements the team project **D5: Choosing K after vertex deletion**.
 The project updates the small projected matrix after vertices are deleted, chooses the
 fewest Ritz pairs that satisfy the 5% relative Frobenius error tolerance, and flags
